@@ -1,0 +1,165 @@
+.profile-container {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.profile-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.profile-header {
+  background: linear-gradient(135deg, #1976d2 0%, #2196f3 100%);
+  color: white;
+  padding: 32px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  position: relative;
+
+  .profile-avatar {
+    width: 80px;
+    height: 80px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .avatar-icon {
+      font-size: 40px;
+      width: 40px;
+      height: 40px;
+    }
+  }
+
+  .profile-title {
+    flex: 1;
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 500;
+    }
+
+    .vendor-id {
+      margin: 4px 0 0;
+      opacity: 0.9;
+      font-size: 14px;
+    }
+  }
+
+  .profile-status {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+
+    &.active {
+      background: rgba(76, 175, 80, 0.2);
+    }
+  }
+}
+
+.profile-content {
+  padding: 32px;
+
+  .content-section {
+    margin-bottom: 32px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    h2 {
+      margin: 0 0 24px;
+      font-size: 20px;
+      font-weight: 500;
+      color: #333;
+    }
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+  }
+
+  .info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+
+    mat-icon {
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .info-content {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+
+      .label {
+        font-size: 14px;
+        color: #666;
+      }
+
+      .value {
+        font-size: 16px;
+        color: #333;
+        font-weight: 500;
+
+        &.active {
+          color: #4caf50;
+        }
+      }
+    }
+  }
+}
+
+mat-divider {
+  margin: 32px 0;
+}
+
+@media (max-width: 768px) {
+  .profile-container {
+    padding: 16px;
+  }
+
+  .profile-header {
+    padding: 24px;
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+
+    .profile-avatar {
+      width: 64px;
+      height: 64px;
+
+      .avatar-icon {
+        font-size: 32px;
+        width: 32px;
+        height: 32px;
+      }
+    }
+
+    .profile-title {
+      h1 {
+        font-size: 24px;
+      }
+    }
+  }
+
+  .profile-content {
+    padding: 24px;
+
+    .info-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+} 

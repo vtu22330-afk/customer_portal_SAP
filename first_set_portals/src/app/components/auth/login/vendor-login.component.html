@@ -1,0 +1,53 @@
+<div class="login-container">
+  <button mat-icon-button class="back-button" (click)="goBack()" aria-label="Go back">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <div class="login-card">
+    <div class="login-header">
+      <h1>Vendor Portal</h1>
+      <p>Welcome back! Please sign in to continue</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      <mat-form-field appearance="outline">
+        <mat-label>Vendor ID</mat-label>
+        <input matInput formControlName="vendorId" placeholder="Enter your Vendor ID" aria-label="Vendor ID">
+        <mat-error *ngIf="loginForm.get('vendorId')?.hasError('required')">
+          Vendor ID is required
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="password-field">
+        <mat-label>Password</mat-label>
+        <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" placeholder="Enter your password" aria-label="Password">
+        <button mat-icon-button matSuffix (click)="togglePasswordVisibility()" type="button" class="toggle-password" aria-label="Toggle password visibility">
+          <mat-icon>{{hidePassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+        </button>
+        <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
+          Password is required
+        </mat-error>
+      </mat-form-field>
+
+      <button mat-raised-button type="submit" class="login-button" [disabled]="loginForm.invalid || isLoading">
+        <mat-spinner diameter="20" *ngIf="isLoading"></mat-spinner>
+        <span *ngIf="!isLoading">Sign In</span>
+      </button>
+
+      <div class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+    </form>
+
+    <div class="login-footer">
+      <div class="quick-tips">
+        <h3>Quick Tips</h3>
+        <ul>
+          <li>Make sure your Vendor ID is correct</li>
+          <li>Check that Caps Lock is not enabled</li>
+          <li>Ensure you're using the correct password</li>
+          <li>Clear your browser cache if you're still having issues</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div> 

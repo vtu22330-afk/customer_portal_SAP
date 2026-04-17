@@ -1,0 +1,59 @@
+<div class="profile-container">
+  <div class="profile-header">
+    <button mat-icon-button (click)="goBack()" class="back-button">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h1>Customer Profile</h1>
+  </div>
+
+  <div class="profile-card" *ngIf="!isLoading && !error">
+    <div class="profile-avatar-container" style="display: flex; justify-content: center; margin-bottom: 8px;">
+      <div class="profile-avatar">
+        <img src="https://static.vecteezy.com/system/resources/previews/005/544/718/non_2x/profile-icon-design-free-vector.jpg" alt="Profile Icon" style="width: 130px; height: 130px; object-fit: cover; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.08);" />
+      </div>
+    </div>
+    <div class="profile-info">
+      <div class="info-row">
+        <span class="label">Customer ID:</span>
+        <span class="value">{{ profile.kunnr }}</span>
+      </div>
+      <div class="info-row">
+        <span class="label">Name:</span>
+        <span class="value">{{ profile.name1 }}</span>
+      </div>
+      <div class="info-row">
+        <span class="label">Street:</span>
+        <span class="value">{{ profile.stras }}</span>
+      </div>
+      <div class="info-row">
+        <span class="label">City:</span>
+        <span class="value">{{ profile.ort01 }}</span>
+      </div>
+      <div class="info-row">
+        <span class="label">Region:</span>
+        <span class="value">{{ profile.regio }}</span>
+      </div>
+      <div class="info-row">
+        <span class="label">Postal Code:</span>
+        <span class="value">{{ profile.pstlz }}</span>
+      </div>
+      <div class="info-row">
+        <span class="label">Phone:</span>
+        <span class="value">{{ profile.telf1 }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading-container" *ngIf="isLoading">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Loading profile...</p>
+  </div>
+
+  <div class="error-container" *ngIf="error">
+    <mat-icon class="error-icon">error_outline</mat-icon>
+    <p>{{ error }}</p>
+    <button mat-raised-button color="primary" (click)="loadCustomerProfile()">
+      Retry
+    </button>
+  </div>
+</div>

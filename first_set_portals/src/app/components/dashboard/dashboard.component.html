@@ -1,0 +1,421 @@
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <h1>Sales Dashboard</h1>
+  </div>
+
+  <div class="dashboard-grid">
+    <!-- Clickable Cards -->
+    <mat-card class="dashboard-card" 
+              *ngFor="let cardType of ['inquiries', 'orders', 'deliveries']"
+              [class.selected]="selectedCard === cardType"
+              (click)="onCardClick(cardType)">
+      <mat-card-content>
+        <div class="card-icon">
+          <mat-icon>{{getCardIcon(cardType)}}</mat-icon>
+        </div>
+        <div class="card-details">
+          <h3>{{getCardTitle(cardType)}}</h3>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Data Display -->
+    <div class="data-display" *ngIf="selectedCard">
+    <mat-card class="data-card">
+       <mat-card-header class="header-with-search">
+        <mat-card-title>
+          <h2>{{getCardTitle(selectedCard)}}</h2>
+        </mat-card-title> 
+        <span class="spacer"></span>
+        <mat-form-field appearance="outline" class="search-bar">
+          <mat-label>Search by {{selectedCard}} Number</mat-label>
+          <input matInput [(ngModel)]="searchText" placeholder="Search..." />
+          <button *ngIf="searchText" matSuffix mat-icon-button aria-label="Clear" (click)="searchText=''">
+            <mat-icon>close</mat-icon>
+          </button>
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+      </mat-card-header> 
+      <mat-card-content>
+          <!-- Orders and Deliveries Table -->
+          <div *ngIf="selectedCard === 'orders'" class="inquiry-section">
+            <!-- <h2>Sales Order Data</h2> -->
+            
+            <!-- Loading State -->
+            <div *ngIf="isLoadingSalesOrders" class="loading-container">
+              <mat-spinner diameter="40"></mat-spinner>
+              <p>Loading sales order data...</p>
+            </div>
+
+            <!-- Error State -->
+            <div *ngIf="salesOrderError && !isLoadingSalesOrders" class="error-container">
+              <mat-icon class="error-icon">error_outline</mat-icon>
+              <p>{{ salesOrderError }}</p>
+            </div>
+
+            <!-- Total Orders Info -->
+            <div *ngIf="!isLoadingSalesOrders && !salesOrderError && salesOrders && salesOrders.length > 0" class="total-inquiries-info" style="background: #e3f2fd; padding: 8px 16px; border-radius: 4px; margin-bottom: 8px;">
+              Total orders: {{ salesOrders.length }}
+            </div>
+
+            <!-- Data Table -->
+            <div *ngIf="!isLoadingSalesOrders && !salesOrderError && salesOrders && salesOrders.length > 0" class="table-container">
+              <table mat-table [dataSource]="filteredSalesOrders" class="inquiry-table">
+                <!-- Sales Order Number Column -->
+                <ng-container matColumnDef="vbeln">
+                  <th mat-header-cell *matHeaderCellDef>Sales Order Number</th>
+                  <td mat-cell *matCellDef="let order">{{  +order.vbeln }}</td>
+                </ng-container>
+
+                <!-- Document Date Column -->
+                <ng-container matColumnDef="audat">
+                  <th mat-header-cell *matHeaderCellDef>Document Date</th>
+                  <td mat-cell *matCellDef="let order">{{ formatDate(order.audat) }}</td>
+                </ng-container>
+
+                <!-- Sales Document Type Column -->
+                <ng-container matColumnDef="auart">
+                  <th mat-header-cell *matHeaderCellDef>
+                    Document Type
+                    <button mat-icon-button (click)="toggleSalesOrderDocTypeFilter()" style="vertical-align: middle;">
+                      <mat-icon>filter_list</mat-icon>
+                    </button>
+                    <ng-container *ngIf="showSalesOrderDocTypeFilter">
+                      <mat-form-field appearance="fill" style="width: 120px; margin-left: 8px;">
+                        <mat-select panelClass="custom-doc-type-dropdown" [(ngModel)]="selectedSalesOrderDocType" (selectionChange)="showSalesOrderDocTypeFilter = false">
+                          <mat-option value="">All</mat-option>
+                          <mat-option *ngFor="let type of salesOrderDocTypes" [value]="type">{{ type }}</mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                    </ng-container>
+                  </th>
+                  <td mat-cell *matCellDef="let order">{{ order.auart }}</td>
+                </ng-container>
+
+                <!-- Sales Organization Column -->
+                <ng-container matColumnDef="vkorg">
+                  <th mat-header-cell *matHeaderCellDef>
+                    Sales Organization
+                    <button mat-icon-button (click)="toggleSalesOrderOrgFilter()" style="vertical-align: middle;">
+                      <mat-icon>filter_list</mat-icon>
+                    </button>
+                    <ng-container *ngIf="showSalesOrderOrgFilter">
+                      <mat-form-field appearance="fill" style="width: 120px; margin-left: 8px;">
+                        <mat-select panelClass="custom-sales-org-dropdown" [(ngModel)]="selectedSalesOrderOrg" (selectionChange)="showSalesOrderOrgFilter = false">
+                          <mat-option value="">All</mat-option>
+                          <mat-option *ngFor="let org of salesOrderOrgs" [value]="org">{{ org }}</mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                    </ng-container>
+                  </th>
+                  <td mat-cell *matCellDef="let order">{{ order.vkorg }}</td>
+                </ng-container>
+
+                <!-- Valid From Column -->
+                <ng-container matColumnDef="vdatu">
+                  <th mat-header-cell *matHeaderCellDef>Valid From</th>
+                  <td mat-cell *matCellDef="let order">{{ formatDate(order.vdatu) }}</td>
+                </ng-container>
+
+                <!-- Created By Column -->
+                <ng-container matColumnDef="bname">
+                  <th mat-header-cell *matHeaderCellDef>Created By</th>
+                  <td mat-cell *matCellDef="let order">{{ order.bname }}</td>
+                </ng-container>
+
+                <!-- Customer Number Column -->
+                <ng-container matColumnDef="kunnr">
+                  <th mat-header-cell *matHeaderCellDef>Customer Number</th>
+                  <td mat-cell *matCellDef="let order">{{ +order.kunnr }}</td>
+                </ng-container>
+
+                <!-- Material Number Column -->
+                <ng-container matColumnDef="matnr">
+                  <th mat-header-cell *matHeaderCellDef>
+                    Material Number
+                    <button mat-icon-button (click)="toggleSalesOrderMatnrFilter()" style="vertical-align: middle;">
+                      <mat-icon>filter_list</mat-icon>
+                    </button>
+                    <ng-container *ngIf="showSalesOrderMatnrFilter">
+                      <mat-form-field appearance="fill" style="width: 120px; margin-left: 8px;">
+                        <mat-select panelClass="custom-sales-matnr-dropdown" [(ngModel)]="selectedSalesOrderMatnr" (selectionChange)="showSalesOrderMatnrFilter = false">
+                          <mat-option value="">All</mat-option>
+                          <mat-option *ngFor="let matnr of salesOrderMatnrs" [value]="matnr">{{ matnr }}</mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                    </ng-container>
+                  </th>
+                  <td mat-cell *matCellDef="let order">{{ +order.matnr }}</td>
+                </ng-container>
+
+                <!-- Material Description Column -->
+                <ng-container matColumnDef="arktx">
+                  <th mat-header-cell *matHeaderCellDef>Material Description</th>
+                  <td mat-cell *matCellDef="let order">{{ order.arktx }}</td>
+                </ng-container>
+
+                <!-- Net Value Column -->
+                <ng-container matColumnDef="netwr">
+                  <th mat-header-cell *matHeaderCellDef>Net Value</th>
+                  <td mat-cell *matCellDef="let order">{{ order.netwr }}</td>
+                </ng-container>
+
+                <!-- Order Quantity Column -->
+                <ng-container matColumnDef="kwmeng">
+                  <th mat-header-cell *matHeaderCellDef>Order Quantity</th>
+                  <td mat-cell *matCellDef="let order">{{ order.kwmeng }}</td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedSalesOrderColumns"></tr>
+                <tr mat-row *matRowDef="let order; columns: displayedSalesOrderColumns;"></tr>
+              </table>
+            </div>
+
+            <!-- No Data Message -->
+            <div *ngIf="!isLoadingSalesOrders && !salesOrderError && (!salesOrders || salesOrders.length === 0)" class="no-data-message">
+              <mat-icon>info</mat-icon>
+              <p>No sales order data available</p>
+            </div>
+          </div>
+
+          <!-- Deliveries Table -->
+          <div *ngIf="selectedCard === 'deliveries'" class="inquiry-section">
+            <!-- <h2>Deliveries Data</h2> -->
+            
+            <!-- Loading State -->
+            <div *ngIf="isLoadingDeliveries" class="loading-container">
+              <mat-spinner diameter="40"></mat-spinner>
+              <p>Loading deliveries data...</p>
+            </div>
+
+            <!-- Error State -->
+            <div *ngIf="deliveryError && !isLoadingDeliveries" class="error-container">
+              <mat-icon class="error-icon">error_outline</mat-icon>
+              <p>{{ deliveryError }}</p>
+            </div>
+
+            <!-- Total Deliveries Info -->
+            <div *ngIf="!isLoadingDeliveries && !deliveryError && deliveries && deliveries.length > 0" class="total-inquiries-info" style="background: #e3f2fd; padding: 8px 16px; border-radius: 4px; margin-bottom: 8px;">
+              Total deliveries: {{ deliveries.length }}
+            </div>
+
+            <!-- Data Table -->
+            <div *ngIf="!isLoadingDeliveries && !deliveryError && deliveries && deliveries.length > 0" class="table-container">
+              <table mat-table [dataSource]="filteredDeliveries" class="inquiry-table">
+                <!-- Delivery Number Column -->
+                <ng-container matColumnDef="vbeln">
+                  <th mat-header-cell *matHeaderCellDef>Delivery Number</th>
+                  <td mat-cell *matCellDef="let delivery">{{ delivery.vbeln }}</td>
+                </ng-container>
+
+                <!-- Delivery Date Column -->
+                <ng-container matColumnDef="lfdat">
+                  <th mat-header-cell *matHeaderCellDef>Delivery Date</th>
+                  <td mat-cell *matCellDef="let delivery">{{ formatDate(delivery.lfdat) }}</td>
+                </ng-container>
+
+                <!-- Sales Organization Column -->
+                <ng-container matColumnDef="vkorg">
+                  <th mat-header-cell *matHeaderCellDef>Sales Organization</th>
+                  <td mat-cell *matCellDef="let delivery">{{ delivery.vkorg }}</td>
+                </ng-container>
+
+                <!-- Customer Number Column -->
+                <ng-container matColumnDef="kunnr">
+                  <th mat-header-cell *matHeaderCellDef>Customer Number</th>
+                  <td mat-cell *matCellDef="let delivery">{{ delivery.kunnr }}</td>
+                </ng-container>
+
+                <!-- Created By Column -->
+                <ng-container matColumnDef="ernam">
+                  <th mat-header-cell *matHeaderCellDef>Created By</th>
+                  <td mat-cell *matCellDef="let delivery">{{ delivery.ernam }}</td>
+                </ng-container>
+
+                <!-- Goods Issue Date Column -->
+                <ng-container matColumnDef="wadat">
+                  <th mat-header-cell *matHeaderCellDef>Goods Issue Date</th>
+                  <td mat-cell *matCellDef="let delivery">{{ formatDate(delivery.wadat) | date: "mediumDate" }} </td>
+                </ng-container>
+
+                <!-- Material Number Column -->
+                <ng-container matColumnDef="matnr">
+                  <th mat-header-cell *matHeaderCellDef>
+                    Material Number
+                    <button mat-icon-button (click)="toggleDeliveryMatnrFilter()" style="vertical-align: middle;">
+                      <mat-icon>filter_list</mat-icon>
+                    </button>
+                    <ng-container *ngIf="showDeliveryMatnrFilter">
+                      <mat-form-field appearance="fill" style="width: 120px; margin-left: 8px;">
+                        <mat-select panelClass="custom-delivery-matnr-dropdown" [(ngModel)]="selectedDeliveryMatnr" (selectionChange)="showDeliveryMatnrFilter = false">
+                          <mat-option value="">All</mat-option>
+                          <mat-option *ngFor="let matnr of deliveryMatnrs" [value]="matnr">{{ matnr }}</mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                    </ng-container>
+                  </th>
+                  <td mat-cell *matCellDef="let delivery">{{ delivery.matnr }}</td>
+                </ng-container>
+
+                <!-- Delivery Quantity Column -->
+                <ng-container matColumnDef="lfimg">
+                  <th mat-header-cell *matHeaderCellDef>Delivery Quantity</th>
+                  <td mat-cell *matCellDef="let delivery">{{ delivery.lfimg }}</td>
+                </ng-container>
+
+                <!-- Sales Unit Column -->
+                <ng-container matColumnDef="vrkme">
+                  <th mat-header-cell *matHeaderCellDef>Sales Unit</th>
+                  <td mat-cell *matCellDef="let delivery">{{ delivery.vrkme }}</td>
+                </ng-container>
+
+                <!-- Reference Document Column (Deliveries) -->
+                <ng-container matColumnDef="vgbel">
+                  <th mat-header-cell *matHeaderCellDef>
+                    <span style="display: flex; align-items: center; gap: 4px;">
+                      Reference Document
+                      <button mat-icon-button (click)="toggleDeliveryVgbelFilter()" style="vertical-align: middle;">
+                        <mat-icon>filter_list</mat-icon>
+                      </button>
+                      <ng-container *ngIf="showDeliveryVgbelFilter">
+                        <mat-form-field appearance="fill" style="width: 120px; margin-left: 8px;">
+                          <mat-select panelClass="custom-delivery-vgbel-dropdown" [(ngModel)]="selectedDeliveryVgbel" (selectionChange)="showDeliveryVgbelFilter = false">
+                            <mat-option value="">All</mat-option>
+                            <mat-option *ngFor="let vgbel of deliveryVgbels" [value]="vgbel">{{ vgbel }}</mat-option>
+                          </mat-select>
+                        </mat-form-field>
+                      </ng-container>
+                    </span>
+                  </th>
+                  <td mat-cell *matCellDef="let delivery">{{ delivery.vgbel }}</td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedDeliveryColumns"></tr>
+                <tr mat-row *matRowDef="let delivery; columns: displayedDeliveryColumns;"></tr>
+              </table>
+            </div>
+
+            <!-- No Data Message -->
+            <div *ngIf="!isLoadingDeliveries && !deliveryError && (!deliveries || deliveries.length === 0)" class="no-data-message">
+              <mat-icon>info</mat-icon>
+              <p>No delivery data available</p>
+            </div>
+          </div>
+
+          <!-- Inquiry Data Section -->
+          <div *ngIf="selectedCard === 'inquiries'" class="inquiry-section">
+            <!-- <h2>Inquiry Data</h2> -->
+            
+            <!-- Loading State -->
+            <div *ngIf="isLoading" class="loading-container">
+              <mat-spinner diameter="40"></mat-spinner>
+              <p>Loading inquiry data...</p>
+            </div>
+
+            <!-- Error State -->
+            <div *ngIf="error && !isLoading" class="error-container">
+              <mat-icon class="error-icon">error_outline</mat-icon>
+              <p>{{ error }}</p>
+            </div>
+
+            <!-- Total Inquiries Info -->
+            <div *ngIf="!isLoading && !error && inquiries && inquiries.length > 0" class="total-inquiries-info" style="background: #e3f2fd; padding: 8px 16px; border-radius: 4px; margin-bottom: 8px;">
+              Total inquiries: {{ inquiries.length }}
+            </div>
+
+            <!-- Data Table -->
+            <div *ngIf="!isLoading && !error && inquiries && inquiries.length > 0" class="table-container">
+              <table mat-table [dataSource]="filteredInquiries" class="inquiry-table">
+                <!-- Inquiry Number Column -->
+                <ng-container matColumnDef="inquiryNumber">
+                  <th mat-header-cell *matHeaderCellDef>Inquiry Number</th>
+                  <td mat-cell *matCellDef="let inquiry">{{ inquiry.inquiryNumber }}</td>
+                </ng-container>
+
+                <!-- Document Date Column -->
+                <ng-container matColumnDef="documentDate">
+                  <th mat-header-cell *matHeaderCellDef>Document Date</th>
+                  <td mat-cell *matCellDef="let inquiry">{{ inquiry.documentDate }}</td>
+                </ng-container>
+
+                <!-- Customer Name Column -->
+                <ng-container matColumnDef="customerName">
+                  <th mat-header-cell *matHeaderCellDef>Customer Name</th>
+                  <td mat-cell *matCellDef="let inquiry">{{ inquiry.customerName }}</td>
+                </ng-container>
+
+                <!-- Material Number Column (Inquiries) -->
+                <ng-container matColumnDef="materialNumber">
+                  <th mat-header-cell *matHeaderCellDef>
+                    Material Number
+                    <button mat-icon-button (click)="toggleInquiryMatnrFilter()" style="vertical-align: middle;">
+                      <mat-icon>filter_list</mat-icon>
+                    </button>
+                    <ng-container *ngIf="showInquiryMatnrFilter">
+                      <mat-form-field appearance="fill" style="width: 120px; margin-left: 8px;">
+                        <mat-select panelClass="custom-inquiry-matnr-dropdown" [(ngModel)]="selectedInquiryMatnr" (selectionChange)="showInquiryMatnrFilter = false">
+                          <mat-option value="">All</mat-option>
+                          <mat-option *ngFor="let matnr of inquiryMatnrs" [value]="matnr">{{ matnr }}</mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                    </ng-container>
+                  </th>
+                  <td mat-cell *matCellDef="let inquiry">{{ inquiry.materialNumber }}</td>
+                </ng-container>
+
+                <!-- Target Quantity Column -->
+                <ng-container matColumnDef="targetQuantity">
+                  <th mat-header-cell *matHeaderCellDef>Target Quantity</th>
+                  <td mat-cell *matCellDef="let inquiry">{{ inquiry.targetQuantity }}</td>
+                </ng-container>
+
+                <!-- Requested Delivery Date Column -->
+                <ng-container matColumnDef="reqDeliveryDate">
+                  <th mat-header-cell *matHeaderCellDef>Requested Delivery Date</th>
+                  <td mat-cell *matCellDef="let inquiry">{{ inquiry.reqDeliveryDate }}</td>
+                </ng-container>
+
+                <!-- Material Available Date Column -->
+                <ng-container matColumnDef="materialAvailableDate">
+                  <th mat-header-cell *matHeaderCellDef>Material Available Date</th>
+                  <td mat-cell *matCellDef="let inquiry">{{ inquiry.materialAvailableDate }}</td>
+                </ng-container>
+
+                <!-- Net Value Column -->
+                <ng-container matColumnDef="netValue">
+                  <th mat-header-cell *matHeaderCellDef>Net Value</th>
+                  <td mat-cell *matCellDef="let inquiry">{{ inquiry.netValue }}</td>
+                </ng-container>
+
+                <!-- Currency Column -->
+                <ng-container matColumnDef="currency">
+                  <th mat-header-cell *matHeaderCellDef>Currency</th>
+                  <td mat-cell *matCellDef="let inquiry">{{ inquiry.currency }}</td>
+                </ng-container>
+
+                <!-- Status Column -->
+                <ng-container matColumnDef="status">
+                  <th mat-header-cell *matHeaderCellDef>Status</th>
+                  <td mat-cell *matCellDef="let inquiry">
+                    <span class="status-badge" [ngClass]="'status-' + inquiry.status.toLowerCase()">
+                      {{ inquiry.status }}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let inquiry; columns: displayedColumns;"></tr>
+              </table>
+            </div>
+
+            <!-- No Data Message -->
+            <div *ngIf="!isLoading && !error && (!inquiries || inquiries.length === 0)" class="no-data-message">
+              <mat-icon>info</mat-icon>
+              <p>No inquiry data available</p>
+            </div>
+          </div>
+      </mat-card-content>
+    </mat-card>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,47 @@
+<div class="login-container">
+  <button mat-icon-button class="back-button" (click)="goBack()">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <div class="login-card">
+    <div class="login-header">
+      <div class="logo-container">
+        <mat-icon class="logo-icon">work</mat-icon>
+      </div>
+      <h1>Employee Portal</h1>
+      <p>Welcome back! Please sign in to continue</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      <mat-form-field appearance="outline" class="custom-field">
+        <mat-label>Employee ID</mat-label>
+        <input matInput formControlName="employeeId" placeholder="Enter your Employee ID" aria-label="Employee ID">
+        <mat-icon matPrefix class="field-icon">badge</mat-icon>
+        <mat-error *ngIf="loginForm.get('employeeId')?.hasError('required')">
+          Employee ID is required
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="custom-field password-field">
+        <mat-label>Password</mat-label>
+        <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" placeholder="Enter your password" aria-label="Password">
+        <mat-icon matPrefix class="field-icon">lock</mat-icon>
+        <button mat-icon-button matSuffix (click)="togglePasswordVisibility()" type="button" class="toggle-password" aria-label="Toggle password visibility">
+          <mat-icon>{{hidePassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+        </button>
+        <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
+          Password is required
+        </mat-error>
+      </mat-form-field>
+
+      <button mat-raised-button type="submit" class="login-button" [disabled]="loginForm.invalid || isLoading">
+        <mat-spinner diameter="20" *ngIf="isLoading"></mat-spinner>
+        <span *ngIf="!isLoading">Sign In</span>
+      </button>
+
+      <div class="error-message" *ngIf="errorMessage">
+        <mat-icon class="error-icon">error</mat-icon>
+        {{ errorMessage }}
+      </div>
+    </form>
+  </div>
+</div> 

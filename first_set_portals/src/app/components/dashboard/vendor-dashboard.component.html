@@ -1,0 +1,311 @@
+<div class="dashboard-container">
+  <h1>Vendor Dashboard</h1>
+  
+  <mat-grid-list cols="3" rowHeight="300px" gutterSize="24px">
+    <mat-grid-tile>
+      <mat-card class="dashboard-card" matRipple (click)="navigateTo('rfq')">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>request_quote</mat-icon>
+          <mat-card-title>Request for Quotation</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p>View and respond to quotation requests from customers</p>
+        </mat-card-content>
+        <mat-card-actions>
+          <button mat-button color="primary">View RFQs</button>
+        </mat-card-actions>
+      </mat-card>
+    </mat-grid-tile>
+
+    <mat-grid-tile>
+      <mat-card class="dashboard-card" matRipple (click)="navigateTo('po')">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>shopping_cart</mat-icon>
+          <mat-card-title>Purchase Order</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p>Track and manage purchase orders from customers</p>
+        </mat-card-content>
+        <mat-card-actions>
+          <button mat-button color="primary">View POs</button>
+        </mat-card-actions>
+      </mat-card>
+    </mat-grid-tile>
+
+    <mat-grid-tile>
+      <mat-card class="dashboard-card" matRipple (click)="navigateTo('gr')">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>inventory_2</mat-icon>
+          <mat-card-title>Goods Receipt</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p>Record and manage goods receipts for deliveries</p>
+        </mat-card-content>
+        <mat-card-actions>
+          <button mat-button color="primary">View GRs</button>
+        </mat-card-actions>
+      </mat-card>
+    </mat-grid-tile>
+  </mat-grid-list>
+
+  <div *ngIf="showRFQTable" class="rfq-table-container">
+    <!-- <h2>Request for Quotation List</h2> -->
+    <mat-card-header class="header-with-search">
+      <mat-card-title>
+        <h2>Request for Quotation</h2>
+      </mat-card-title>
+      <span class="spacer"></span>
+      <mat-form-field appearance="outline" class="search-bar">
+        <mat-label>Search by Purchase Order</mat-label>
+        <input matInput [(ngModel)]="rfqSearchText" placeholder="Search..." />
+        <button *ngIf="rfqSearchText" matSuffix mat-icon-button aria-label="Clear" (click)="rfqSearchText=''">
+          <mat-icon>close</mat-icon>
+        </button>
+        <mat-icon matPrefix>search</mat-icon>
+      </mat-form-field>
+    </mat-card-header>
+    
+    <div *ngIf="isLoading" class="loading-spinner">
+      Loading...
+    </div>
+
+    <div *ngIf="error" class="error-message">
+      {{ error }}
+    </div>
+
+    <table mat-table [dataSource]="filteredRFQData" class="mat-elevation-z8" *ngIf="!isLoading && !error">
+      <!-- Ebeln Column -->
+      <ng-container matColumnDef="Ebeln">
+        <th mat-header-cell *matHeaderCellDef>Purchase Order</th>
+        <td mat-cell *matCellDef="let element">{{element.Ebeln}}</td>
+      </ng-container>
+
+      <!-- Ebelp Column -->
+      <ng-container matColumnDef="Ebelp">
+        <th mat-header-cell *matHeaderCellDef>Item</th>
+        <td mat-cell *matCellDef="let element">{{element.Ebelp}}</td>
+      </ng-container>
+
+      <!-- Ebelp Column -->
+      <ng-container matColumnDef="Werks">
+        <th mat-header-cell *matHeaderCellDef>Plant</th>
+        <td mat-cell *matCellDef="let element">{{element.Werks}}</td>
+      </ng-container>
+
+      <!-- Matnr Column -->
+      <ng-container matColumnDef="Matnr">
+        <th mat-header-cell *matHeaderCellDef>Material</th>
+        <td mat-cell *matCellDef="let element">{{element.Matnr}}</td>
+      </ng-container>
+
+      <!-- Txz01 Column -->
+      <ng-container matColumnDef="Txz01">
+        <th mat-header-cell *matHeaderCellDef>Description</th>
+        <td mat-cell *matCellDef="let element">{{element.Txz01}}</td>
+      </ng-container>
+
+      <!-- Meins Column -->
+      <ng-container matColumnDef="Meins">
+        <th mat-header-cell *matHeaderCellDef>Unit</th>
+        <td mat-cell *matCellDef="let element">{{element.Meins}}</td>
+      </ng-container>
+
+      <!-- Bedat Column -->
+      <ng-container matColumnDef="Bedat">
+        <th mat-header-cell *matHeaderCellDef>Document Date</th>
+        <td mat-cell *matCellDef="let element">{{element.Bedat}}</td>
+      </ng-container>
+
+      <!-- Lfdat Column -->
+      <ng-container matColumnDef="Lfdat">
+        <th mat-header-cell *matHeaderCellDef>Delivery Date</th>
+        <td mat-cell *matCellDef="let element">{{element.Lfdat}}</td>
+      </ng-container>
+
+      <!-- Netpr Column -->
+      <ng-container matColumnDef="Netpr">
+        <th mat-header-cell *matHeaderCellDef>Net Price</th>
+        <td mat-cell *matCellDef="let element">{{element.Netpr}}</td>
+      </ng-container>
+
+      <!-- Waers Column -->
+      <ng-container matColumnDef="Waers">
+        <th mat-header-cell *matHeaderCellDef>Currency</th>
+        <td mat-cell *matCellDef="let element">{{element.Waers}}</td>
+      </ng-container>
+
+      <!-- Ekorg Column -->
+      <ng-container matColumnDef="Ekorg">
+        <th mat-header-cell *matHeaderCellDef>Purchasing Org</th>
+        <td mat-cell *matCellDef="let element">{{element.Ekorg}}</td>
+      </ng-container>
+
+      <!-- Ernam Column -->
+      <ng-container matColumnDef="Ernam">
+        <th mat-header-cell *matHeaderCellDef>Created By</th>
+        <td mat-cell *matCellDef="let element">{{element.Ernam}}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="rfqDisplayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: rfqDisplayedColumns;"></tr>
+    </table>
+  </div>
+
+  <div *ngIf="showPOTable" class="rfq-table-container">
+    <!-- <h2>Purchase Order List</h2> -->
+    <mat-card-header class="header-with-search">
+      <mat-card-title>
+        <h2>Purchase Order</h2>
+      </mat-card-title>
+      <span class="spacer"></span>
+      <mat-form-field appearance="outline" class="search-bar">
+        <mat-label>Search by Purchase Order</mat-label>
+        <input matInput [(ngModel)]="poSearchText" placeholder="Search..." />
+        <button *ngIf="poSearchText" matSuffix mat-icon-button aria-label="Clear" (click)="poSearchText=''">
+          <mat-icon>close</mat-icon>
+        </button>
+        <mat-icon matPrefix>search</mat-icon>
+      </mat-form-field>
+    </mat-card-header>
+    
+    <div *ngIf="isLoading" class="loading-spinner">
+      Loading...
+    </div>
+
+    <div *ngIf="error" class="error-message">
+      {{ error }}
+    </div>
+
+    <table mat-table [dataSource]="filteredPOData" class="mat-elevation-z8" *ngIf="!isLoading && !error">
+      <!-- Ebeln Column -->
+      <ng-container matColumnDef="Ebeln">
+        <th mat-header-cell *matHeaderCellDef>Purchase Order</th>
+        <td mat-cell *matCellDef="let element">{{element.Ebeln}}</td>
+      </ng-container>
+
+      <!-- Matnr Column -->
+      <ng-container matColumnDef="Matnr">
+        <th mat-header-cell *matHeaderCellDef>Material</th>
+        <td mat-cell *matCellDef="let element">{{element.Matnr}}</td>
+      </ng-container>
+
+      <!-- Meins Column -->
+      <ng-container matColumnDef="Meins">
+        <th mat-header-cell *matHeaderCellDef>Unit</th>
+        <td mat-cell *matCellDef="let element">{{element.Meins}}</td>
+      </ng-container>
+
+      <!-- Netpr Column -->
+      <ng-container matColumnDef="Netpr">
+        <th mat-header-cell *matHeaderCellDef>Net Price</th>
+        <td mat-cell *matCellDef="let element">{{element.Netpr}}</td>
+      </ng-container>
+
+      <!-- Peinh Column -->
+      <ng-container matColumnDef="Peinh">
+        <th mat-header-cell *matHeaderCellDef>Price Unit</th>
+        <td mat-cell *matCellDef="let element">{{element.Peinh}}</td>
+      </ng-container>
+
+      <!-- Lfdat Column -->
+      <ng-container matColumnDef="Lfdat">
+        <th mat-header-cell *matHeaderCellDef>Delivery Date</th>
+        <td mat-cell *matCellDef="let element">{{element.Lfdat}}</td>
+      </ng-container>
+
+      <!-- Waers Column -->
+      <ng-container matColumnDef="Waers">
+        <th mat-header-cell *matHeaderCellDef>Currency</th>
+        <td mat-cell *matCellDef="let element">{{element.Waers}}</td>
+      </ng-container>
+
+      <!-- Ekorg Column -->
+      <ng-container matColumnDef="Ekorg">
+        <th mat-header-cell *matHeaderCellDef>Purchasing Org</th>
+        <td mat-cell *matCellDef="let element">{{element.Ekorg}}</td>
+      </ng-container>
+
+      <!-- Ernam Column -->
+      <ng-container matColumnDef="Ernam">
+        <th mat-header-cell *matHeaderCellDef>Created By</th>
+        <td mat-cell *matCellDef="let element">{{element.Ernam}}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="poDisplayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: poDisplayedColumns;"></tr>
+    </table>
+  </div>
+
+  <div *ngIf="showGRTable" class="rfq-table-container">
+    <!-- <h2>Goods Receipt List</h2> -->
+    <mat-card-header class="header-with-search">
+      <mat-card-title>
+        <h2>Goods Receipt</h2>
+      </mat-card-title>
+      <span class="spacer"></span>
+      <mat-form-field appearance="outline" class="search-bar">
+        <mat-label>Search by Goods Receipt</mat-label>
+        <input matInput [(ngModel)]="grSearchText" placeholder="Search..." />
+        <button *ngIf="grSearchText" matSuffix mat-icon-button aria-label="Clear" (click)="grSearchText=''">
+          <mat-icon>close</mat-icon>
+        </button>
+        <mat-icon matPrefix>search</mat-icon>
+      </mat-form-field>
+    </mat-card-header>
+    
+    <div *ngIf="isLoading" class="loading-spinner">
+      Loading...
+    </div>
+
+    <div *ngIf="error" class="error-message">
+      {{ error }}
+    </div>
+
+    <table mat-table [dataSource]="filteredGRData" class="mat-elevation-z8" *ngIf="!isLoading && !error">
+      <!-- Mblnr Column -->
+      <ng-container matColumnDef="Mblnr">
+        <th mat-header-cell *matHeaderCellDef>Goods Receipt</th>
+        <td mat-cell *matCellDef="let element">{{element.Mblnr}}</td>
+      </ng-container>
+
+      <!-- Ebeln Column -->
+      <ng-container matColumnDef="Ebeln">
+        <th mat-header-cell *matHeaderCellDef>Purchase Order</th>
+        <td mat-cell *matCellDef="let element">{{element.Ebeln}}</td>
+      </ng-container>
+
+      <!-- Ebelp Column -->
+      <ng-container matColumnDef="Ebelp">
+        <th mat-header-cell *matHeaderCellDef>Item</th>
+        <td mat-cell *matCellDef="let element">{{element.Ebelp}}</td>
+      </ng-container>
+
+      <!-- Matnr Column -->
+      <ng-container matColumnDef="Matnr">
+        <th mat-header-cell *matHeaderCellDef>Material</th>
+        <td mat-cell *matCellDef="let element">{{element.Matnr}}</td>
+      </ng-container>
+
+      <!-- Meins Column -->
+      <ng-container matColumnDef="Meins">
+        <th mat-header-cell *matHeaderCellDef>Unit</th>
+        <td mat-cell *matCellDef="let element">{{element.Meins}}</td>
+      </ng-container>
+
+      <!-- Budat Column -->
+      <ng-container matColumnDef="Budat">
+        <th mat-header-cell *matHeaderCellDef>Posting Date</th>
+        <td mat-cell *matCellDef="let element">{{element.Budat}}</td>
+      </ng-container>
+
+      <!-- Usnam Column -->
+      <ng-container matColumnDef="Usnam">
+        <th mat-header-cell *matHeaderCellDef>Created By</th>
+        <td mat-cell *matCellDef="let element">{{element.Usnam}}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="grDisplayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: grDisplayedColumns;"></tr>
+    </table>
+  </div>
+</div> 

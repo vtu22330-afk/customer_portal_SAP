@@ -1,0 +1,326 @@
+<div class="dashboard-container">
+  <ng-container *ngIf="!isProfileView && !isLeaveView && !isSalaryView">
+    <div class="dashboard-grid">
+      <mat-card class="dashboard-card" (click)="navigateTo('profile')">
+        <mat-card-content>
+          <div class="card-content">
+            <mat-icon class="card-icon">person</mat-icon>
+            <div class="card-text">
+              <h2>Your Profile</h2>
+              <p>View and manage your personal information</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="dashboard-card" (click)="navigateTo('leave')">
+        <mat-card-content>
+          <div class="card-content">
+            <mat-icon class="card-icon">event</mat-icon>
+            <div class="card-text">
+              <h2>Leave Details</h2>
+              <p>Check your leave balance and history</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="dashboard-card" (click)="navigateTo('salary')">
+        <mat-card-content>
+          <div class="card-content">
+            <mat-icon class="card-icon">payments</mat-icon>
+            <div class="card-text">
+              <h2>Salary Pay Slip</h2>
+              <p>Access your salary details and pay slips</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="isProfileView">
+    <div class="profile-container">
+      <h1 style="text-align: center; font-size: 2.2rem; font-weight: bold; margin-bottom: 16px;">Employee Profile</h1>
+      <div class="profile-avatar-container" style="display: flex; justify-content: center; margin-bottom: 24px;">
+        <div class="profile-avatar">
+          <img src="https://static.vecteezy.com/system/resources/previews/005/544/718/non_2x/profile-icon-design-free-vector.jpg" alt="Profile Icon" style="width: 130px; height: 130px; object-fit: cover; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.08);" />
+        </div>
+      </div>
+      <mat-card class="profile-card">
+        <!-- <mat-card-header>
+          <mat-card-title>Employee Profile</mat-card-title>
+        </mat-card-header> -->
+        
+        <mat-card-content>
+          <div *ngIf="isLoading" class="loading-container">
+            <mat-spinner diameter="40"></mat-spinner>
+            <p>Loading profile data...</p>
+          </div>
+
+          <div *ngIf="errorMessage" class="error-message">
+            <mat-icon>error</mat-icon>
+            <p>{{ errorMessage }}</p>
+          </div>
+
+          <div *ngIf="employeeProfile && !isLoading" class="profile-details">
+            <div class="profile-section">
+              <h3>Personal Information</h3>
+              <div class="detail-row">
+                <span class="label">Employee ID:</span>
+                <span class="value">{{ employeeProfile.pernr }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">First Name:</span>
+                <span class="value">{{ employeeProfile.vorna }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Last Name:</span>
+                <span class="value">{{ employeeProfile.nachn }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Date of Birth:</span>
+                <span class="value">{{ employeeProfile.gbdat | date }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Gender:</span>
+                <span class="value">{{ getGenderLabel(employeeProfile.gesch) }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Nationality:</span>
+                <span class="value">{{ employeeProfile.natio }}</span>
+              </div>
+            </div>
+
+            <div class="profile-section">
+              <h3>Employment Details</h3>
+              <div class="detail-row">
+                <span class="label">Company Code:</span>
+                <span class="value">{{ employeeProfile.bukrs }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Personnel Area:</span>
+                <span class="value">{{ employeeProfile.werks }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Personnel Subarea:</span>
+                <span class="value">{{ employeeProfile.btrtl }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Employee Group:</span>
+                <span class="value">{{ employeeProfile.persg }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Employee Subgroup:</span>
+                <span class="value">{{ employeeProfile.persk }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Position:</span>
+                <span class="value">{{ employeeProfile.plans }}</span>
+              </div>
+            </div>
+
+            <div class="profile-section">
+              <h3>Additional Information</h3>
+              <div class="detail-row">
+                <span class="label">User ID:</span>
+                <span class="value">{{ employeeProfile.usrid_long }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Location:</span>
+                <span class="value">{{ employeeProfile.ort01 }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Start Date:</span>
+                <span class="value">{{ employeeProfile.begda | date }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Work Schedule:</span>
+                <span class="value">{{ employeeProfile.schkz }}</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+      <button class="back-button" (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+        <span>Previous</span>
+      </button>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="isLeaveView">
+    <div *ngIf="showLeaveDetails" class="leave-details">
+      <div class="leave-card">
+        <div class="leave-filters">
+          <mat-form-field>
+            <mat-label>Leave Type</mat-label>
+            <mat-select [(ngModel)]="selectedLeaveType" (selectionChange)="applyFilters()">
+              <mat-option value="">All Types</mat-option>
+              <mat-option *ngFor="let type of leaveTypes" [value]="type">
+                {{type}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Date Range</mat-label>
+            <mat-date-range-input [formGroup]="dateRange" [rangePicker]="picker">
+              <input matStartDate formControlName="start" placeholder="Start date">
+              <input matEndDate formControlName="end" placeholder="End date">
+            </mat-date-range-input>
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-date-range-picker #picker></mat-date-range-picker>
+          </mat-form-field>
+
+          <button mat-raised-button color="primary" (click)="resetFilters()">
+            Reset Filters
+          </button>
+        </div>
+
+        <div class="loading-container" *ngIf="isLoading">
+          <mat-spinner diameter="40"></mat-spinner>
+          <p>Loading leave details...</p>
+        </div>
+
+        <div class="error-container" *ngIf="errorMessage">
+          <mat-icon class="error-icon">error_outline</mat-icon>
+          <p>{{errorMessage}}</p>
+        </div>
+
+        <div class="leave-cards-container" *ngIf="!isLoading && !errorMessage">
+          <div class="leave-record-card" *ngFor="let leave of filteredLeaveDetails">
+            <div class="leave-record-header">
+              <div class="leave-type-badge" [ngClass]="leave.leaveType.toLowerCase()">
+                {{leave.leaveType}}<span *ngIf="getLeaveTypeDescription(leave.leaveType)"> - {{ getLeaveTypeDescription(leave.leaveType) }}</span>
+              </div>
+            </div>
+
+            <div class="leave-record-content">
+              <div class="leave-record-row">
+                <div class="leave-record-label">From</div>
+                <div class="leave-record-value">{{leave.fromDate | date:'mediumDate'}}</div>
+              </div>
+              <div class="leave-record-row">
+                <div class="leave-record-label">To</div>
+                <div class="leave-record-value">{{leave.toDate | date:'mediumDate'}}</div>
+              </div>
+              <div class="leave-record-row">
+                <div class="leave-record-label">Duration</div>
+                <div class="leave-record-value">{{leave.duration}} days</div>
+              </div>
+              <div class="leave-record-row">
+                <div class="leave-record-label">Reason</div>
+                <div class="leave-record-value">{{leave.reason}}</div>
+              </div>
+              <div class="leave-record-row">
+                <div class="leave-record-label">Applied On</div>
+                <div class="leave-record-value">{{leave.appliedOn | date:'medium'}}</div>
+              </div>
+              <div class="leave-record-row" *ngIf="leave.approvedBy">
+                <div class="leave-record-label">Approved By</div>
+                <div class="leave-record-value">{{leave.approvedBy}}</div>
+              </div>
+              <div class="leave-record-row" *ngIf="leave.approvedOn">
+                <div class="leave-record-label">Approved On</div>
+                <div class="leave-record-value">{{leave.approvedOn | date:'medium'}}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="no-results" *ngIf="filteredLeaveDetails.length === 0">
+            <mat-icon>search_off</mat-icon>
+            <p>No leave records found</p>
+          </div>
+        </div>
+
+        <button class="back-button" (click)="goBack()">
+          <mat-icon>arrow_back</mat-icon>
+          <span>Previous</span>
+        </button>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Salary Details View -->
+  <ng-container *ngIf="isSalaryView">
+    <div class="salary-details">
+      <div class="section-header">
+        <h2>Salary Details</h2>
+      </div>
+
+      <div *ngIf="isLoading" class="loading-container">
+        <mat-spinner diameter="40"></mat-spinner>
+      </div>
+
+      <div *ngIf="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+
+      <div *ngIf="!isLoading && !errorMessage && salaryDetails.length > 0" class="salary-report">
+        <mat-card *ngFor="let salary of salaryDetails" class="salary-card">
+          <mat-card-header style="position: relative;">
+            <mat-card-title>Salary Pay Slip</mat-card-title>
+            <mat-card-subtitle>Employee ID: {{ salary.pernr }}</mat-card-subtitle>
+            <button mat-stroked-button class="download-btn" (click)="downloadPaySlipPDF()" style="position: absolute; top: 16px; right: 16px; z-index: 2;">
+              <mat-icon>picture_as_pdf</mat-icon>
+              View PDF
+            </button>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="salary-details-grid">
+              <div class="salary-section">
+                <h3>Earnings</h3>
+                <div class="salary-row">
+                  <span class="label">Basic Pay:</span>
+                  <span class="value">{{ salary.bet01 | currency:'INR' }}</span>
+                </div>
+                <div class="salary-row">
+                  <span class="label">Allowances:</span>
+                  <span class="value">{{ salary.bet02 | currency:'INR' }}</span>
+                </div>
+                <div class="salary-row">
+                  <span class="label">Performance Pay:</span>
+                  <span class="value">{{ salary.betrg | currency:'INR' }}</span>
+                </div>
+                <div class="salary-row total">
+                  <span class="label">Total Earnings:</span>
+                  <span class="value">{{ salary.total_salary | currency:'INR' }}</span>
+                </div>
+              </div>
+              
+              <div class="salary-section">
+                <h3>Additional Information</h3>
+                <div class="salary-row">
+                  <span class="label">Employee Group:</span>
+                  <span class="value">{{ salary.persg }}</span>
+                </div>
+                <div class="salary-row">
+                  <span class="label">Employee Subgroup:</span>
+                  <span class="value">{{ salary.persk }}</span>
+                </div>
+                <div class="salary-row">
+                  <span class="label">Wage Type:</span>
+                  <span class="value">{{ salary.lgart }}</span>
+                </div>
+                <div class="salary-row">
+                  <span class="label">Wage Type Text:</span>
+                  <span class="value">{{ salary.lgtxt }}</span>
+                </div>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <div *ngIf="!isLoading && !errorMessage && salaryDetails.length === 0" class="no-data">
+        No salary details available
+      </div>
+
+      <button class="back-button" (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+        <span>Previous</span>
+      </button>
+    </div>
+  </ng-container>
+</div> 

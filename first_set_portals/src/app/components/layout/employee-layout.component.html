@@ -1,0 +1,14 @@
+<div class="app-container">
+  <mat-toolbar color="primary" class="toolbar">
+    <span class="toolbar-title">Employee Portal</span>
+    <span class="toolbar-spacer"></span>
+    <button mat-stroked-button color="warn" (click)="logout()" class="logout-button">
+      <mat-icon>exit_to_app</mat-icon>
+      Logout
+    </button>
+  </mat-toolbar>
+
+  <div class="content">
+    <router-outlet></router-outlet>
+  </div>
+</div> 

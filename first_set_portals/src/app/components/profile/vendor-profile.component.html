@@ -1,0 +1,167 @@
+<div class="profile-container">
+    <div class="profile-header" style="background: none; color: #222; padding: 0; display: flex; justify-content: center; align-items: center;">
+      <div class="profile-title">
+        <h1 style="font-size: 28px; margin-bottom: 8px; font-weight: 600;">Vendor Profile</h1>
+      </div>
+      </div>
+
+  <!-- Loading Spinner -->
+  <div class="loading-container" *ngIf="isLoading">
+    <mat-spinner diameter="40"></mat-spinner>
+      </div>
+
+  <!-- Error Message -->
+  <div class="error-container" *ngIf="error">
+    <mat-icon color="warn">error_outline</mat-icon>
+    <p>{{ error }}</p>
+    </div>
+
+  <!-- Profile Content -->
+  <div class="profile-content" *ngIf="!isLoading && !error && profile">
+    <mat-card class="profile-card">
+      <mat-card-content>
+        <div class="profile-section">
+          <div class="profile-avatar-container" style="display: flex; justify-content: center; margin-bottom: 8px;">
+            <div class="profile-avatar">
+              <img src="https://static.vecteezy.com/system/resources/previews/005/544/718/non_2x/profile-icon-design-free-vector.jpg" alt="Profile Icon" style="width: 130px; height: 130px; object-fit: cover; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.08);" />
+            </div>
+          </div>
+          <div class="profile-header" style="justify-content: center; margin-bottom: 8px;">
+            <h2 style="width: 100%; text-align: center; font-size: 22px;">{{ profile.Name1 }}</h2>
+          </div>
+    <mat-divider></mat-divider>
+          <div class="profile-details">
+            <div class="detail-item">
+              <span class="label">Vendor ID: </span>
+              <span class="value">{{ profile.Lifnr }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Address: </span>
+              <span class="value">{{ profile.Stras }}</span>
+          </div>
+            <div class="detail-item">
+              <span class="label">City: </span>
+              <span class="value">{{ profile.Ort01 }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Region: </span>
+              <span class="value">{{ profile.Regio }}</span>
+          </div>
+            <div class="detail-item">
+              <span class="label">Postal Code: </span>
+              <span class="value">{{ profile.Pstlz }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Country: </span>
+              <span class="value">{{ profile.Land1 }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Phone: </span>
+              <span class="value">{{ profile.Telf1 || 'Not provided' }}</span>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+      </div>
+    </div>
+
+<style>
+.profile-container {
+  padding: 20px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.profile-header {
+  margin-bottom: 24px;
+}
+
+.profile-header h1 {
+  font-size: 24px;
+  color: #333;
+  margin: 0;
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
+.error-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  background-color: #ffebee;
+  border-radius: 4px;
+  color: #d32f2f;
+}
+
+.error-container mat-icon {
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
+}
+
+.profile-card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.profile-section {
+  padding: 24px;
+}
+
+.profile-section .profile-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.profile-icon {
+  font-size: 32px;
+  width: 32px;
+  height: 32px;
+  color: #1976d2;
+}
+
+.profile-section h2 {
+  font-size: 20px;
+  color: #333;
+  margin: 0;
+}
+
+.profile-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.label {
+  font-size: 14px;
+  color: #666;
+}
+
+.value {
+  font-size: 16px;
+  color: #333;
+  font-weight: 500;
+}
+
+mat-divider {
+  margin: 24px 0;
+}
+</style> 

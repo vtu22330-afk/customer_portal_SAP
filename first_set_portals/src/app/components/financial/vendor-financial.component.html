@@ -1,0 +1,313 @@
+<div class="financial-container">
+  <div class="financial-header">
+    <h1>Financial Overview</h1>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+    <!-- Invoice Details Card -->
+    <mat-card class="summary-card" (click)="onCardClick('invoices')" [class.selected]="selectedCard === 'invoices'">
+      <mat-card-content>
+        <div class="summary-icon">
+          <mat-icon>{{ getCardIcon('invoices') }}</mat-icon>
+        </div>
+        <div class="summary-details">
+          <h3>{{ getCardTitle('invoices') }}</h3>
+          <p class="summary-value">{{ financialData.invoices.length }}</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Payments and Aging Card -->
+    <mat-card class="summary-card" (click)="onCardClick('paymentsAging')" [class.selected]="selectedCard === 'paymentsAging'">
+      <mat-card-content>
+        <div class="summary-icon">
+          <mat-icon>{{ getCardIcon('paymentsAging') }}</mat-icon>
+        </div>
+        <div class="summary-details">
+          <h3>{{ getCardTitle('paymentsAging') }}</h3>
+          <p class="summary-value">{{ (financialData.paymentsAging || []).length }}</p>
+          <p class="summary-amount">{{ getTotalPaymentsAging() | currency }}</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Credit/Debit Memo Card -->
+    <mat-card class="summary-card" (click)="onCardClick('memos')" [class.selected]="selectedCard === 'memos'">
+      <mat-card-content>
+        <div class="summary-icon">
+          <mat-icon>{{ getCardIcon('memos') }}</mat-icon>
+        </div>
+        <div class="summary-details">
+          <h3>{{ getCardTitle('memos') }}</h3>
+          <p class="summary-value">{{ financialData.memos.length }}</p>
+          <div class="summary-amounts">
+            <p class="summary-amount debit">Debit: {{ formatCurrency(getTotalDebitMemos()) }}</p>
+            <p class="summary-amount credit">Credit: {{ formatCurrency(getTotalCreditMemos()) }}</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Data Tables -->
+  <div class="table-container" *ngIf="selectedCard">
+    <!-- Loading Spinner -->
+    <div *ngIf="(selectedCard === 'invoices' && isLoadingInvoices) || 
+                (selectedCard === 'payments' && isLoadingPayments) || 
+                (selectedCard === 'memos' && isLoadingMemos) ||
+                (selectedCard === 'paymentsAging' && isLoadingPaymentsAging)" 
+         class="loading-spinner">
+          <mat-spinner diameter="40"></mat-spinner>
+        </div>
+
+    <!-- Error Messages -->
+    <div *ngIf="(selectedCard === 'invoices' && invoiceError) || 
+                (selectedCard === 'payments' && paymentError) || 
+                (selectedCard === 'memos' && memoError) ||
+                (selectedCard === 'paymentsAging' && paymentsAgingError)" 
+         class="error-message">
+      {{ selectedCard === 'invoices' ? invoiceError : 
+         selectedCard === 'payments' ? paymentError : 
+         selectedCard === 'memos' ? memoError :
+         paymentsAgingError }}
+        </div>
+
+    <!-- Invoice Table -->
+    <div *ngIf="selectedCard === 'invoices' && !isLoadingInvoices && !invoiceError">
+      <mat-card-header class="header-with-search">
+        <mat-card-title>
+          <h2>Invoices</h2>
+        </mat-card-title>
+        <span class="spacer"></span>
+        <mat-form-field appearance="outline" class="search-bar">
+          <mat-label>Search by Invoice Number</mat-label>
+          <input matInput [(ngModel)]="invoiceSearchText" placeholder="Search..." />
+          <button *ngIf="invoiceSearchText" matSuffix mat-icon-button aria-label="Clear" (click)="invoiceSearchText=''">
+            <mat-icon>close</mat-icon>
+          </button>
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+      </mat-card-header>
+      <table mat-table [dataSource]="filteredInvoices" class="mat-elevation-z8">
+        <!-- Belnr Column -->
+        <ng-container matColumnDef="Belnr">
+          <th mat-header-cell *matHeaderCellDef>Invoice Number</th>
+          <td mat-cell *matCellDef="let element">{{element.Belnr}}</td>
+        </ng-container>
+        <!-- Lifnr Column -->
+        <ng-container matColumnDef="Lifnr">
+          <th mat-header-cell *matHeaderCellDef>Vendor</th>
+          <td mat-cell *matCellDef="let element">{{element.Lifnr}}</td>
+        </ng-container>
+        <!-- Gjahr Column -->
+        <ng-container matColumnDef="Gjahr">
+          <th mat-header-cell *matHeaderCellDef>Fiscal Year</th>
+          <td mat-cell *matCellDef="let element">{{element.Gjahr}}</td>
+        </ng-container>
+        <!-- Bukrs Column -->
+        <ng-container matColumnDef="Bukrs">
+          <th mat-header-cell *matHeaderCellDef>Company Code</th>
+          <td mat-cell *matCellDef="let element">{{element.Bukrs}}</td>
+        </ng-container>
+        <!-- Bldat Column -->
+        <ng-container matColumnDef="Bldat">
+          <th mat-header-cell *matHeaderCellDef>Document Date</th>
+          <td mat-cell *matCellDef="let element">{{element.Bldat}}</td>
+        </ng-container>
+        <!-- Waers Column -->
+        <ng-container matColumnDef="Waers">
+          <th mat-header-cell *matHeaderCellDef>Currency</th>
+          <td mat-cell *matCellDef="let element">{{element.Waers}}</td>
+        </ng-container>
+        <!-- Ebeln Column -->
+        <ng-container matColumnDef="Ebeln">
+          <th mat-header-cell *matHeaderCellDef>Purchase Order</th>
+          <td mat-cell *matCellDef="let element">{{element.Ebeln}}</td>
+        </ng-container>
+        <!-- Ebelp Column -->
+        <ng-container matColumnDef="Ebelp">
+          <th mat-header-cell *matHeaderCellDef>PO Item</th>
+          <td mat-cell *matCellDef="let element">{{element.Ebelp}}</td>
+        </ng-container>
+        <!-- Matnr Column -->
+        <ng-container matColumnDef="Matnr">
+          <th mat-header-cell *matHeaderCellDef>Material</th>
+          <td mat-cell *matCellDef="let element">{{element.Matnr}}</td>
+        </ng-container>
+        <!-- Meins Column -->
+        <ng-container matColumnDef="Meins">
+          <th mat-header-cell *matHeaderCellDef>Unit</th>
+          <td mat-cell *matCellDef="let element">{{element.Meins}}</td>
+        </ng-container>
+        <!-- Download Button Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let element">
+            <button mat-icon-button color="primary" 
+                    (click)="downloadInvoicePDF(element.Lifnr, element.Ebeln)" 
+                    [disabled]="isLoadingInvoices"
+                    matTooltip="View PDF">
+              <mat-icon>picture_as_pdf</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="getCardColumns(selectedCard)"></tr>
+        <tr mat-row *matRowDef="let row; columns: getCardColumns(selectedCard);"></tr>
+      </table>
+    </div>
+
+    <!-- Payments and Aging Table -->
+    <div *ngIf="selectedCard === 'paymentsAging' && !isLoadingPaymentsAging && !paymentsAgingError">
+      <mat-card-header class="header-with-search">
+        <mat-card-title>
+          <h2>Payments and Aging</h2>
+        </mat-card-title>
+        <span class="spacer"></span>
+        <mat-form-field appearance="outline" class="search-bar">
+          <mat-label>Search by Document Number</mat-label>
+          <input matInput [(ngModel)]="paymentsAgingSearchText" placeholder="Search..." />
+          <button *ngIf="paymentsAgingSearchText" matSuffix mat-icon-button aria-label="Clear" (click)="paymentsAgingSearchText=''">
+            <mat-icon>close</mat-icon>
+          </button>
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+      </mat-card-header>
+      <table mat-table [dataSource]="filteredPaymentsAging" class="mat-elevation-z8">
+        <!-- Belnr Column -->
+        <ng-container matColumnDef="Belnr">
+          <th mat-header-cell *matHeaderCellDef>Document Number</th>
+          <td mat-cell *matCellDef="let element">{{element.Belnr}}</td>
+        </ng-container>
+        <!-- Bukrs Column -->
+        <ng-container matColumnDef="Bukrs">
+          <th mat-header-cell *matHeaderCellDef>Company Code</th>
+          <td mat-cell *matCellDef="let element">{{element.Bukrs}}</td>
+        </ng-container>
+        <!-- Gjahr Column -->
+        <ng-container matColumnDef="Gjahr">
+          <th mat-header-cell *matHeaderCellDef>Fiscal Year</th>
+          <td mat-cell *matCellDef="let element">{{element.Gjahr}}</td>
+        </ng-container>
+        <!-- Bldat Column -->
+        <ng-container matColumnDef="Bldat">
+          <th mat-header-cell *matHeaderCellDef>Document Date</th>
+          <td mat-cell *matCellDef="let element">{{formatDate(element.Bldat)}}</td>
+        </ng-container>
+        <!-- Budat Column -->
+        <ng-container matColumnDef="Budat">
+          <th mat-header-cell *matHeaderCellDef>Posting Date</th>
+          <td mat-cell *matCellDef="let element">{{formatDate(element.Budat)}}</td>
+        </ng-container>
+        <!-- Wrbtr Column -->
+        <ng-container matColumnDef="Wrbtr">
+          <th mat-header-cell *matHeaderCellDef>Amount</th>
+          <td mat-cell *matCellDef="let element">{{formatCurrency(element.Wrbtr)}}</td>
+        </ng-container>
+        <!-- Dmbtr Column -->
+        <ng-container matColumnDef="Dmbtr">
+          <th mat-header-cell *matHeaderCellDef>Local Amount</th>
+          <td mat-cell *matCellDef="let element">{{formatCurrency(element.Dmbtr)}}</td>
+        </ng-container>
+        <!-- Shkzg Column -->
+        <ng-container matColumnDef="Shkzg">
+          <th mat-header-cell *matHeaderCellDef>Debit/Credit</th>
+          <td mat-cell *matCellDef="let element">{{element.Shkzg}}</td>
+        </ng-container>
+        <!-- Waers Column -->
+        <ng-container matColumnDef="Waers">
+          <th mat-header-cell *matHeaderCellDef>Currency</th>
+          <td mat-cell *matCellDef="let element">{{element.Waers}}</td>
+        </ng-container>
+        <!-- Aging Column -->
+        <ng-container matColumnDef="Aging">
+          <th mat-header-cell *matHeaderCellDef>Aging Days</th>
+          <td mat-cell *matCellDef="let element">{{element.Aging}}</td>
+        </ng-container>
+        <!-- AgingBucket Column -->
+        <ng-container matColumnDef="AgingBucket">
+          <th mat-header-cell *matHeaderCellDef>Aging Bucket</th>
+          <td mat-cell *matCellDef="let element">{{element.AgingBucket}}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="getCardColumns(selectedCard)"></tr>
+        <tr mat-row *matRowDef="let row; columns: getCardColumns(selectedCard);"></tr>
+      </table>
+    </div>
+
+    <!-- Credit/Debit Memo Table -->
+    <div *ngIf="selectedCard === 'memos' && !isLoadingMemos && !memoError">
+      <mat-card-header class="header-with-search">
+        <mat-card-title>
+          <h2>Credit and Debit Memos</h2>
+        </mat-card-title>
+        <span class="spacer"></span>
+        <mat-form-field appearance="outline" class="search-bar">
+          <mat-label>Search by Document Number</mat-label>
+          <input matInput [(ngModel)]="memoSearchText" placeholder="Search..." />
+          <button *ngIf="memoSearchText" matSuffix mat-icon-button aria-label="Clear" (click)="memoSearchText=''">
+            <mat-icon>close</mat-icon>
+          </button>
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+      </mat-card-header>
+      <table mat-table [dataSource]="filteredMemos" class="mat-elevation-z8">
+        <ng-container matColumnDef="Belnr">
+          <th mat-header-cell *matHeaderCellDef>Document Number</th>
+          <td mat-cell *matCellDef="let element">{{element.Belnr}}</td>
+        </ng-container>
+        <!-- Bukrs Column -->
+        <ng-container matColumnDef="Bukrs">
+          <th mat-header-cell *matHeaderCellDef>Company Code</th>
+          <td mat-cell *matCellDef="let element">{{element.Bukrs}}</td>
+        </ng-container>
+        <!-- Gjahr Column -->
+        <ng-container matColumnDef="Gjahr">
+          <th mat-header-cell *matHeaderCellDef>Fiscal Year</th>
+          <td mat-cell *matCellDef="let element">{{element.Gjahr}}</td>
+        </ng-container>
+        <!-- Bldat Column -->
+        <ng-container matColumnDef="Bldat">
+          <th mat-header-cell *matHeaderCellDef>Document Date</th>
+          <td mat-cell *matCellDef="let element">{{element.Bldat}}</td>
+        </ng-container>
+        <!-- Budat Column -->
+        <ng-container matColumnDef="Budat">
+          <th mat-header-cell *matHeaderCellDef>Posting Date</th>
+          <td mat-cell *matCellDef="let element">{{element.Budat}}</td>
+        </ng-container>
+        <!-- Wrbtr Column -->
+        <ng-container matColumnDef="Wrbtr">
+          <th mat-header-cell *matHeaderCellDef>Amount</th>
+          <td mat-cell *matCellDef="let element">{{element.Wrbtr}}</td>
+        </ng-container>
+        <!-- Waers Column -->
+        <ng-container matColumnDef="Waers">
+          <th mat-header-cell *matHeaderCellDef>Currency</th>
+          <td mat-cell *matCellDef="let element">{{element.Waers}}</td>
+        </ng-container>
+        <!-- Hkont Column -->
+        <ng-container matColumnDef="Hkont">
+          <th mat-header-cell *matHeaderCellDef>G/L Account</th>
+          <td mat-cell *matCellDef="let element">{{element.Hkont}}</td>
+        </ng-container>
+        <!-- Shkzg Column -->
+        <ng-container matColumnDef="Shkzg">
+          <th mat-header-cell *matHeaderCellDef>Debit/Credit</th>
+          <td mat-cell *matCellDef="let element">{{element.Shkzg}}</td>
+        </ng-container>
+        <!-- MemoType Column -->
+        <ng-container matColumnDef="MemoType">
+          <th mat-header-cell *matHeaderCellDef>Memo Type</th>
+          <td mat-cell *matCellDef="let element">{{element.MemoType}}</td>
+        </ng-container>
+        <!-- Usnam Column -->
+        <ng-container matColumnDef="Usnam">
+          <th mat-header-cell *matHeaderCellDef>Created By</th>
+          <td mat-cell *matCellDef="let element">{{element.Usnam}}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="getCardColumns(selectedCard)"></tr>
+        <tr mat-row *matRowDef="let row; columns: getCardColumns(selectedCard);"></tr>
+      </table>
+    </div>
+  </div>
+</div> 

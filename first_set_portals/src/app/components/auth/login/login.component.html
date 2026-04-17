@@ -1,0 +1,82 @@
+<div class="login-container">
+  <div class="login-card">
+    <button mat-icon-button class="back-button" (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="login-header">
+      <h1>Welcome Back</h1>
+      <p class="subtitle">Sign in to access your customer portal</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Customer ID</mat-label>
+        <mat-icon matPrefix>person</mat-icon>
+        <input matInput
+               formControlName="customerId"
+               placeholder="Enter your customer ID"
+               autocomplete="username"
+               [attr.aria-label]="'Customer ID input'">
+        <mat-hint>Enter your registered customer ID</mat-hint>
+        <mat-error *ngIf="loginForm.get('customerId')?.hasError('required')">
+          Customer ID is required
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-field">
+        <mat-label>Password</mat-label>
+        <mat-icon matPrefix>lock</mat-icon>
+        <input matInput
+               [type]="hidePassword ? 'password' : 'text'"
+               formControlName="password"
+               placeholder="Enter your password"
+               autocomplete="current-password"
+               [attr.aria-label]="'Password input'">
+        <button mat-icon-button 
+                matSuffix 
+                (click)="togglePasswordVisibility()" 
+                type="button"
+                [attr.aria-label]="hidePassword ? 'Show password' : 'Hide password'">
+          <mat-icon>{{hidePassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+        </button>
+        <mat-hint>Enter your password</mat-hint>
+        <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
+          Password is required
+        </mat-error>
+      </mat-form-field>
+
+      <div class="form-actions">
+        <button mat-raised-button
+                color="primary"
+                type="submit"
+                class="login-button"
+                [disabled]="loginForm.invalid || isLoading" 
+                [attr.aria-label]="'Sign in button'">
+          <mat-spinner diameter="20" *ngIf="isLoading"></mat-spinner>
+          <span *ngIf="!isLoading">Sign In</span>
+        </button>
+      </div>
+
+      <div *ngIf="errorMessage" class="error-message" role="alert">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{errorMessage}}</span>
+      </div>
+    </form>
+
+    <div class="login-footer">
+      <div class="help-section">
+        <mat-icon>help_outline</mat-icon>
+        <p>Need help? Contact support at <a href="mailto:support&#64;kaartech.com">support&#64;kaartech.com</a></p>
+      </div>
+      <div class="tips-section">
+        <h3>Quick Tips</h3>
+        <ul>
+          <li>Your Customer ID is Numeric</li>
+          <li>Logout after use</li>
+          <li>Check your internet connection</li>
+          <li>If you forgot your password, contact support</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
